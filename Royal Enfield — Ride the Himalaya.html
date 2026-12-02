@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Royal Enfield — Ride the Himalaya</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800;900&family=DM+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0d0c;--paper:#f0eee7;--mut:#b4b9b0;--red:#d94b32;--lime:#c5d18d}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--paper);font:400 15px/1.7 'DM Sans',system-ui,sans-serif;overflow-x:hidden;padding-top:env(safe-area-inset-top,0px)}
+canvas#w{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+.vig{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 45%,#000a 100%)}
+nav{position:fixed;z-index:20;top:env(safe-area-inset-top,0px);left:0;right:0;height:62px;padding:0 5vw;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(#050706e0,#0500);}
+.brand{font:900 24px 'Barlow Condensed';letter-spacing:2px;text-decoration:none;color:inherit}.brand i{font-style:normal;color:var(--red)}
+nav a.c{font-size:10px;letter-spacing:2px;text-transform:uppercase;text-decoration:none;color:inherit;border:1px solid #fff7;padding:10px 14px}
+#bar{position:fixed;z-index:21;top:0;left:0;height:3px;width:0;background:var(--red)}
+.hud{position:fixed;z-index:15;right:4vw;bottom:calc(18px + env(safe-area-inset-bottom,0px));text-align:right;font:800 12px 'Barlow Condensed';letter-spacing:3px;color:var(--lime);text-shadow:0 2px 8px #000}
+.hud b{display:block;font:900 54px/1 'Barlow Condensed';color:#fff;letter-spacing:0}.hud span{display:block;color:#fff9}
+.ch{position:relative;z-index:5;min-height:100vh;padding:14vh 7vw;display:flex;flex-direction:column;justify-content:center;text-shadow:0 2px 20px #000a}
+.ch.r{align-items:flex-end;text-align:right}
+.k{font-size:11px;letter-spacing:4px;text-transform:uppercase;color:var(--lime)}
+h1,h2{font-family:'Barlow Condensed';text-transform:uppercase;margin:14px 0;line-height:.84;font-weight:900}
+h1{font-size:clamp(72px,17vw,190px)}h1 em,h2 em{font-style:normal;color:var(--red)}h2{font-size:clamp(54px,11vw,120px)}
+.ch p{max-width:430px;color:#e4e6df}
+.btn{display:inline-block;padding:15px 22px;margin:10px 8px 0 0;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;text-decoration:none;color:#fff;border:1px solid #fff8;transition:.25s;background:#0004}.btn.hot{background:var(--red);border-color:var(--red)}.btn:hover{transform:translateY(-3px)}
+.rv{opacity:0;transform:translateY(60px) scale(.96);transition:1s cubic-bezier(.2,.8,.2,1)}.rv.on{opacity:1;transform:none}
+.range{position:relative;z-index:6;padding:100px 6vw;background:linear-gradient(#0b0d0c00,#0b0d0cee 140px);backdrop-filter:blur(3px)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:26px 0}.f{border:1px solid #fff3;background:0;color:#ddd;padding:10px 14px;font:600 10px 'DM Sans';letter-spacing:2px;text-transform:uppercase;cursor:pointer}.f.on{background:var(--lime);color:#111;border-color:var(--lime)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{perspective:700px;cursor:pointer;border:0;background:0;color:inherit;text-align:left;padding:0}
+.ci{transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .15s;border:1px solid #fff2;background:radial-gradient(ellipse at 50% 70%,#3e5043,#131914 75%);padding:16px;position:relative}
+.card.on .ci,.card:hover .ci{border-color:var(--lime)}
+.ci svg{width:100%;display:block;transform:translateZ(46px);filter:drop-shadow(0 18px 14px #000a)}
+.ci small{color:var(--lime);font-size:9px;letter-spacing:3px;display:block;transform:translateZ(20px)}.ci h3{font:800 30px/1 'Barlow Condensed';text-transform:uppercase;margin:4px 0 0;transform:translateZ(30px)}
+.view{display:grid;grid-template-columns:1.2fr .8fr;gap:18px;margin-top:50px}
+.stage{min-height:360px;border:1px solid #fff2;background:radial-gradient(ellipse at 50% 65%,#4a5d4e,#101612 70%);perspective:1000px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;cursor:grab;touch-action:pan-y;user-select:none}
+#spin{position:relative;width:min(92%,640px);aspect-ratio:320/170;transform-style:preserve-3d}#spin svg{position:absolute;inset:0;width:100%}
+.stage em{position:absolute;left:16px;bottom:12px;font-size:9px;letter-spacing:2px;font-style:normal;color:#cfd6c6}
+.info{border:1px solid #fff2;background:#151b17;padding:28px;display:flex;flex-direction:column;justify-content:center}.info h2{font-size:clamp(46px,8vw,80px)}.info p{color:var(--mut)}
+.cta{position:relative;z-index:6;padding:100px 6vw;background:#0b0d0c}footer{position:relative;z-index:6;background:#0b0d0c;border-top:1px solid #fff2;padding:24px 6vw;font-size:10px;letter-spacing:2px;color:#8f958b;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.wxb{position:fixed;z-index:15;left:3vw;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;gap:5px;flex-wrap:wrap;max-width:62vw;align-items:center}.wxb span{font:800 12px 'Barlow Condensed';letter-spacing:2px;color:var(--lime);width:100%;text-shadow:0 2px 8px #000}.wxb button{background:#0009;color:#fff;border:1px solid #fff5;padding:7px 10px;font:600 9px 'DM Sans';letter-spacing:1.5px;text-transform:uppercase;cursor:pointer}.wxb button.on{background:var(--red);border-color:var(--red)}
+.calc{margin-top:50px;border:1px solid #fff2;background:#151b17;padding:28px}.calc h3{font:900 clamp(34px,6vw,56px)/.9 'Barlow Condensed';text-transform:uppercase;margin:8px 0 18px}.cg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}.cg label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--lime);display:flex;flex-direction:column;gap:6px}.cg select,.cg input{background:#0d110e;color:#fff;border:1px solid #fff3;padding:12px;font:15px 'DM Sans';width:100%}
+.res{margin-top:20px;border-top:1px solid #fff2;padding-top:14px}.res div{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed #fff2}.res div.t{font:900 34px 'Barlow Condensed';color:var(--lime);border:0;padding-top:14px}.note{font-size:12px;color:var(--mut);margin-top:12px}
+@media(max-width:800px){.view{grid-template-columns:1fr}nav a.c{display:none}.grid{grid-template-columns:1fr 1fr;gap:9px}.ci{padding:10px}.ci h3{font-size:22px}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient><radialGradient id="hl"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#ffd98a"/></radialGradient></defs></svg>
+<canvas id="w"></canvas><div class="vig"></div><div id="bar"></div>
+<nav><a class="brand" href="#top">ROYAL <i>ENFIELD</i></a><a class="c" href="#range">All motorcycles</a></nav>
+<div class="wxb" id="wxb"><span id="wxl">CLEAR</span><button class="on" data-w="auto">Auto</button><button data-w="clear">Clear</button><button data-w="fog">Fog</button><button data-w="rain">Rain</button><button data-w="snow">Snow</button><button data-w="night">Night</button></div>
+<div class="hud"><b id="spd">30</b>KM/H<span id="alt">ALT 250 M</span></div>
+<main id="top">
+<section class="ch"><div class="k">Royal Enfield · Pure Motorcycling</div><h1>Ride the<br><em>Himalaya.</em></h1><p>Scroll to twist the throttle. From the plains at dawn to the highest motorable passes on earth.</p><div><a class="btn hot" href="#range">Explore all motorcycles</a></div></section>
+<section class="ch r"><div class="k rv">01 / Dawn · 250 m</div><h2 class="rv">Wheels <em>down.</em></h2><p class="rv">The engine settles into its rhythm and the road unrolls ahead. Every great journey starts with a single thump.</p></section>
+<section class="ch"><div class="k rv">02 / Mountain pass · 2,400 m</div><h2 class="rv">Chase the <em>bends.</em></h2><p class="rv">Prayer flags blur past, the tarmac twists, the bike leans in. Keep scrolling — the valley is falling away.</p></section>
+<section class="ch r"><div class="k rv">03 / Snow line · 5,359 m</div><h2 class="rv">Above the <em>clouds.</em></h2><p class="rv">Thin air, white peaks, one headlight. This is why the Himalayan was built.</p></section>
+<section class="ch"><div class="k rv">04 / Sunset</div><h2 class="rv">Your road <em>awaits.</em></h2><p class="rv">Sixteen motorcycles. One spirit. Pick the one that rides like you.</p></section>
+<section class="range" id="range"><div class="k">The complete line-up</div><h2 style="line-height:.9">Find your <em>machine.</em></h2>
+<div class="filters" id="fl"></div><div class="grid" id="grid"></div>
+<div class="view" id="viewer"><div class="stage" id="stage"><div id="spin"></div><em>DRAG TO ROTATE · 3D</em></div>
+<div class="info"><div class="k" id="vc"></div><h2 id="vn"></h2><p id="vd"></p><div><a class="btn hot" href="https://www.royalenfield.com/in/en/forms/book-a-test-ride/" target="_blank" rel="noopener">Book a test ride ↗</a><a class="btn" id="vu" target="_blank" rel="noopener">Official page ↗</a></div></div></div>
+<div class="calc" id="calc"><div class="k">On-road price estimator</div><h3>Know your <em style="color:var(--red);font-style:normal">on-road</em> price</h3>
+<div class="cg"><label>Model<select id="cm"></select></label><label>State<select id="cs"></select></label><label>Ex-showroom (₹)<input id="ce" type="number" inputmode="numeric"></label><label>Road tax (%)<input id="ct" type="number" step=".1"></label><label>Registration (₹)<input id="cr" type="number" value="300"></label><label>Insurance (₹) — dealer quote<input id="ci" type="number" placeholder="e.g. 22000"></label></div>
+<div class="res" id="res"></div><p class="note" id="cn"></p></div></section>
+<section class="cta" id="contact"><div class="k">The road is calling</div><h2>See you <em>out there.</em></h2><p style="max-width:440px;color:var(--mut)">Find your nearest showroom or configure your machine on the official site.</p><a class="btn hot" href="https://www.royalenfield.com/in/en/locate-us/" target="_blank" rel="noopener">Find a dealer ↗</a><a class="btn" href="https://makeityours.royalenfield.com/" target="_blank" rel="noopener">Configure ↗</a></section>
+</main>
+<footer><span>ROYAL ENFIELD</span><span>INDEPENDENT INTERACTIVE CONCEPT · NOT AN OFFICIAL WEBSITE</span><span>© 2026</span></footer>
+<script>
+const $=s=>document.querySelector(s),R='https://www.royalenfield.com/in/en/motorcycles/';
+const M=[['Hunter 350','Roadster','350','A nimble urban roadster with easy-going character.','#9b3427','hunter-350/'],
+['Guerrilla 450','Roadster','450','A spirited modern roadster on the Sherpa 450 platform.','#4b7566','guerrilla-450/'],
+['Interceptor 650','Roadster','650','Modern classic roadster with a twin-cylinder heart.','#8c4937','interceptor/'],
+['Classic 350','Heritage','350','Timeless design and the unmistakable classic silhouette.','#456d55','classic-350/'],
+['Bullet 350','Heritage','350','An enduring icon whose heritage keeps inspiring.','#8c2926','bullet-350/'],
+['Goan Classic 350','Heritage','350','A free-spirited, custom-inspired take on the classic.','#c16a35','goan-classic-350/'],
+['Classic 650','Heritage','650','Classic design with the character of the 650 twin.','#315e51','classic-650/'],
+['Bullet 650','Heritage','650','The Bullet spirit carried into the 650 twin family.','#8c2926',''],
+['Meteor 350','Cruiser','350','A relaxed cruiser for unhurried, open roads.','#315c70','meteor/'],
+['Super Meteor 650','Cruiser','650','A full-sized cruiser with a planted twin stance.','#464b56','super-meteor-650/'],
+['Shotgun 650','Cruiser','650','A bold, low-slung custom-inspired machine.','#7a8190','shotgun-650/'],
+['Scram 440','Scrambler','440','Urban adventure crossover for city and rougher routes.','#6a7951','scram-440/'],
+['Bear 650','Scrambler','650','A rugged scrambler with desert-racing spirit.','#9a6538','bear-650/'],
+['Himalayan 450','Adventure','450','A modern adventure tourer for high passes and long roads.','#647c5b','himalayan-450/'],
+['Himalayan 440','Adventure','440','An adventure-ready Himalayan family member.','#667a5c',''],
+['Continental GT 650','Sport','650','A café racer with focused retro-sport character.','#8a3028','continental-gt/']];
+// ---- 3D-style bike illustration (side view, shaded) ----
+function bike(c,t){const A=t=='Adventure',S=t=='Scrambler',C=t=='Cruiser',P=t=='Sport',H=t=='Heritage',gy=140,wr=A||S?33:30,rx=C?56:62,fx=C?270:258,hx=fx-26,dy=A?-12:S?-7:C?9:0,d=n=>n+dy,
+w=x=>`<circle cx="${x}" cy="${gy-wr}" r="${wr}" fill="none" stroke="#0a0b0a" stroke-width="9"/><circle cx="${x}" cy="${gy-wr}" r="${wr-7}" fill="none" stroke="#c4cac5" stroke-width="2"/><circle cx="${x}" cy="${gy-wr}" r="${wr-14}" fill="none" stroke="#888" stroke-width="12" stroke-dasharray="1 5" opacity=".45"/><circle cx="${x}" cy="${gy-wr}" r="5" fill="#d8ddd9"/>`,
+bk=A?46:36,bf=A?20:12,bx=P?10:14,by=P?54:48,tank=H?`M116 ${d(72)}Q122 ${d(52)} 160 ${d(52)}Q198 ${d(54)} 200 ${d(78)}Q196 ${d(90)} 150 ${d(90)}L118 ${d(88)}Z`:`M112 ${d(74)}Q150 ${d(50)} 196 ${d(62)}Q208 ${d(70)} 200 ${d(86)}L116 ${d(88)}Z`;
+return`<svg viewBox="0 0 320 170" xmlns="http://www.w3.org/2000/svg"><ellipse cx="160" cy="${gy+2}" rx="150" ry="7" fill="#000" opacity=".4"/>${w(rx)}${w(fx)}
+<path d="M${rx} ${gy-wr}L128 ${d(92)}L${hx} ${d(64)}" stroke="#222725" stroke-width="5" fill="none"/><path d="M${rx} ${gy-wr}L170 ${gy-24}L${fx} ${gy-wr}" stroke="#9aa39d" stroke-width="3.5" fill="none"/>
+<path d="M${fx} ${gy-wr}L${hx} ${d(60)}" stroke="#dfe4e0" stroke-width="5"/><path d="M${hx+3} ${gy-wr-10}L${hx-4} ${d(60)}" stroke="#8c948f" stroke-width="3"/>
+<rect x="128" y="${d(90)}" width="${t=='Roadster'||C?58:54}" height="36" rx="6" fill="#262b28"/><rect x="134" y="${d(82)}" width="38" height="12" rx="3" fill="#aeb6b0"/><path d="M138 ${d(84)}h30M138 ${d(88)}h30" stroke="#444" stroke-width="1.5"/>
+<path d="M124 ${gy-22}L${S?'46 '+d(86):'52 '+(gy-34)}" stroke="#d3d8d4" stroke-width="9" stroke-linecap="round"/>
+<path d="M60 ${d(92)}Q58 ${d(82)} 84 ${d(82)}L124 ${d(84)}L126 ${d(94)}Z" fill="${P?c:'#26241f'}"/>${P?`<path d="M60 ${d(92)}Q58 ${d(82)} 84 ${d(82)}L124 ${d(84)}L126 ${d(94)}Z" fill="url(#sh)"/>`:''}
+<path d="M${rx-28} ${gy-wr-8}Q${rx} ${gy-wr-40} ${rx+30} ${gy-wr-8}" fill="none" stroke="${c}" stroke-width="6"/>
+<path d="${tank}" fill="${c}"/><path d="${tank}" fill="url(#sh)"/><path d="M130 ${d(60)}Q160 ${d(54)} 190 ${d(64)}" stroke="#fff" stroke-opacity=".5" stroke-width="2" fill="none"/>
+<path d="M${fx-30} ${gy-wr-12}Q${fx} ${gy-wr-bk} ${fx+bf} ${gy-wr-(A?18:8)}" fill="none" stroke="${c}" stroke-width="7"/>
+<path d="M${hx} ${d(60)}L${hx-bx} ${d(by)}" stroke="#ccc" stroke-width="3.5"/><circle cx="${hx-bx}" cy="${d(by)}" r="3" fill="#111"/>
+<circle cx="${hx+9}" cy="${d(70)}" r="11" fill="#333"/><circle cx="${hx+11}" cy="${d(70)}" r="8.5" fill="url(#hl)"/>${A?`<path d="M${hx+2} ${d(58)}L${hx+16} ${d(30)}L${hx+22} ${d(32)}L${hx+12} ${d(60)}Z" fill="#9fc6dd" opacity=".6"/>`:''}</svg>`}
+// ---- cards + filters + viewer ----
+let sel=13,flt='All';const cats=['All','Heritage','Cruiser','Roadster','Scrambler','Adventure','Sport'];
+$('#fl').innerHTML=cats.map(x=>`<button class="f${x=='All'?' on':''}" data-c="${x}">${x}</button>`).join('');
+$('#fl').onclick=e=>{if(!e.target.dataset.c)return;flt=e.target.dataset.c;document.querySelectorAll('.f').forEach(b=>b.classList.toggle('on',b==e.target));cards()};
+function cards(){const g=$('#grid');g.innerHTML='';M.forEach((m,i)=>{if(flt!='All'&&m[1]!=flt)return;const b=document.createElement('button');b.className='card'+(i==sel?' on':'');b.innerHTML=`<div class="ci">${bike(m[4],m[1])}<small>${m[1].toUpperCase()} · ${m[2]} CC</small><h3>${m[0]}</h3></div>`;const ci=b.firstChild;
+b.onpointermove=e=>{const r=b.getBoundingClientRect();ci.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*26+'deg');ci.style.setProperty('--rx',-((e.clientY-r.top)/r.height-.5)*20+'deg')};
+b.onpointerleave=()=>{ci.style.setProperty('--ry','0deg');ci.style.setProperty('--rx','0deg')};b.onclick=()=>pick(i,1);g.appendChild(b)})}
+function pick(i,go){sel=i;const m=M[i];document.querySelectorAll('.card').forEach(x=>x.classList.remove('on'));
+$('#spin').innerHTML=Array.from({length:9},(_,k)=>`<div style="position:absolute;inset:0;transform:translateZ(${(k-4)*5}px);filter:brightness(${k==8?1:.35+k*.05})">${bike(m[4],m[1])}</div>`).join('');
+$('#vc').textContent=m[1].toUpperCase()+' / '+m[2]+' CC FAMILY';$('#vn').textContent=m[0];$('#vd').textContent=m[3];$('#vu').href=R+m[5];cards();if(typeof cm_=='function'){$('#cm').value=i;cm_()}if(go)$('#viewer').scrollIntoView({behavior:'smooth',block:'center'})}
+let ang=-25,drag=0,lx=0,sway=1;const st=$('#stage');
+st.onpointerdown=e=>{drag=1;lx=e.clientX;st.setPointerCapture(e.pointerId)};st.onpointermove=e=>{if(drag){ang+=(e.clientX-lx)*.6;lx=e.clientX;sway=0}};st.onpointerup=()=>{drag=0;setTimeout(()=>sway=1,2500)};
+// ---- scroll reveal ----
+const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('on',e.isIntersecting)),{threshold:.3});document.querySelectorAll('.rv').forEach(x=>io.observe(x));
+// ---- Himalayan ride scene ----
+const cv=$('#w'),X=cv.getContext('2d');let W,H,D;const rs=()=>{D=Math.min(devicePixelRatio||1,2);W=cv.width=innerWidth*D;H=cv.height=innerHeight*D};rs();addEventListener('resize',rs);
+const hx=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)),mix=(a,b,t)=>{a=hx(a);b=hx(b);return`rgb(${a.map((v,i)=>v+(b[i]-v)*t|0)})`};
+const pal=[['#1b2a4a','#f0955a','#2c3b27','#3b4a5e'],['#2f78c0','#d4e6f0','#4a5e38','#56697c'],['#6d9cc2','#f1f5f8','#8e959d','#cfdae3'],['#140e2e','#e0603c','#1b1721','#2a2446']];
+const flag=['#3b6fd9','#fff','#d94b32','#3fa35b','#e8c13c'],stars=Array.from({length:70},()=>[Math.random(),Math.random()*.45,Math.random()]),snow=Array.from({length:170},()=>[Math.random(),Math.random(),.4+Math.random()]);
+let tp=0,sp=0,sv=0,tr=0,tw=0,wf=0,wr=0,ws=0,wn=0,wx='auto',flash=0,bolt=null,lw='';
+const sm=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)},drops=Array.from({length:260},()=>[Math.random(),Math.random(),.5+Math.random()]),clouds=Array.from({length:9},(_,i)=>[i/9,.04+Math.random()*.14,.12+Math.random()*.14]);
+$('#wxb').onclick=e=>{const w=e.target.dataset.w;if(!w)return;wx=w;document.querySelectorAll('#wxb button').forEach(b=>b.classList.toggle('on',b==e.target))};
+function onS(){const mx=$('#range').offsetTop-innerHeight*.4;tp=Math.max(0,Math.min(1,scrollY/mx));$('#bar').style.width=scrollY/(document.documentElement.scrollHeight-innerHeight)*100+'%'}addEventListener('scroll',onS,{passive:true});onS();
+function pc(k){const f=Math.min(2.999,sp*3),i=f|0;return mix(pal[i][k],pal[i+1][k],f-i)}
+function frame(t){requestAnimationFrame(frame);const hor=H*.46;sv+=(Math.min(1,Math.abs(tp-sp)*90)-sv)*.1;sp+=(tp-sp)*.06;{let T=wx=='auto'?[sm(.1,.2,sp)*(1-sm(.6,.7,sp))*.85,sm(.3,.38,sp)*(1-sm(.5,.58,sp)),sm(.56,.66,sp)*(1-sm(.88,.94,sp)),sm(.85,.95,sp)]:{clear:[0,0,0,0],fog:[1,0,0,0],rain:[.3,1,0,0],snow:[.3,0,1,0],night:[0,0,0,1]}[wx];wf+=(T[0]-wf)*.04;wr+=(T[1]-wr)*.04;ws+=(T[2]-ws)*.04;wn+=(T[3]-wn)*.04;
+const mx=Math.max(wf*.9,wr,ws,wn),nm=mx<.25?'CLEAR':mx==wr?'RAIN':mx==ws?'SNOWFALL':mx==wn?'NIGHT':'FOG',tc=Math.round(34-sp*46-wr*4-wn*4-ws*2),lb=nm+' · '+tc+'°C';if(lb!=lw){lw=lb;$('#wxl').textContent=lb}}tr+=.004+sv*.045;
+$('#spd').textContent=Math.round(32+sv*88);$('#alt').textContent='ALT '+Math.round(250+sp*5109).toLocaleString()+' M';
+let g=X.createLinearGradient(0,0,0,hor);g.addColorStop(0,pc(0));g.addColorStop(1,pc(1));X.fillStyle=g;X.fillRect(0,0,W,hor+2);
+const sa=Math.max(Math.max(0,(sp-.78)*4.5),wn)*(1-wr)*(1-wf*.7);if(sa){X.fillStyle='#fff';stars.forEach(s=>{X.globalAlpha=sa*s[2]*(.6+.4*Math.sin(t/400+s[0]*9));X.fillRect(s[0]*W,s[1]*hor,1.6*D,1.6*D)});X.globalAlpha=1}
+const sx=W*(.2+sp*.55),sy=hor-H*(.04+.2*Math.sin(sp*Math.PI)),sg=X.createRadialGradient(sx,sy,0,sx,sy,W*.28);sg.addColorStop(0,'rgba(255,235,190,.95)');sg.addColorStop(.12,'rgba(255,200,140,.5)');sg.addColorStop(1,'rgba(255,200,140,0)');X.fillStyle=sg;X.fillRect(0,0,W,hor);
+{const ov=Math.max(wr*.6,wf*.4,ws*.4);if(ov>.02){X.fillStyle=`rgba(70,78,88,${ov})`;X.fillRect(0,0,W,hor)}
+const ca=.12+Math.max(wf*.5,wr,ws*.7);X.fillStyle=`rgba(${wr>.4?'60,66,76':'235,240,245'},${ca*.5})`;clouds.forEach(c=>{const cx=((c[0]+t/90000*(1+sv*4)+sp*.3)%1.3-.15)*W,cy=hor*c[1]*(1+wr);for(let k=0;k<5;k++){X.beginPath();X.ellipse(cx+k*c[2]*W*.12,cy+Math.sin(k*2)*H*.015,c[2]*W*.16,c[2]*H*.12*(1+wr),0,0,7);X.fill()}})}
+const snw=Math.min(1,.25+sp*1.1);
+for(let L=0;L<3;L++){const amp=H*(.2-L*.045),f=.0009+L*.0007,off=sp*(3+L*3)+tr*.12*(L+1)+L*7;X.beginPath();X.moveTo(0,hor+2);
+for(let x=0;x<=W+20;x+=10*D){const u=x*f+off;X.lineTo(x,hor-amp*(.35+.4*Math.abs(Math.sin(u))+.25*Math.abs(Math.sin(u*2.3+1.7))))}X.lineTo(W,hor+2);X.closePath();
+const mg=X.createLinearGradient(0,hor-amp,0,hor);mg.addColorStop(0,`rgba(250,252,255,${.9*snw})`);mg.addColorStop(.35,mix(pc(3),pc(1),.5-L*.15));mg.addColorStop(1,mix(pc(3),pc(1),.7-L*.2));X.fillStyle=mg;X.fill()}
+const bend=z=>Math.sin(sp*12+tr*.5+(1-z)*3.2)*W*.4*(1-z)*(1-z),N=70;
+for(let i=0;i<N;i++){const z=i/N,z2=(i+1)/N,y=hor+(H-hor)*z*z,y2=hor+(H-hor)*z2*z2+1,s=Math.floor(1/(z+.04)*1.4-tr*40)&1,c1=W/2+bend(z),c2=W/2+bend(z2),h1=W*(.012+.5*z*z),h2=W*(.012+.5*z2*z2);
+X.fillStyle=mix(pc(2),s?'#000000':'#ffffff',.1);X.fillRect(0,y,W,y2-y);
+X.fillStyle=s?'#d94b32':'#ece9e0';X.beginPath();for(const k of[-1,1]){X.moveTo(c1+k*h1,y);X.lineTo(c1+k*h1*1.14,y);X.lineTo(c2+k*h2*1.14,y2);X.lineTo(c2+k*h2,y2)}X.fill();
+X.fillStyle=mix('#2b2e2d',s?'#000':'#444',.12);X.beginPath();X.moveTo(c1-h1,y);X.lineTo(c1+h1,y);X.lineTo(c2+h2,y2);X.lineTo(c2-h2,y2);X.fill();
+if(s){X.fillStyle='#f2efd8';X.fillRect(c1-h1*.025,y,h1*.05,y2-y)}}
+const fg=X.createLinearGradient(0,hor-H*.06,0,hor+H*.1);fg.addColorStop(0,'rgba(0,0,0,0)');const fc=pc(1);fg.addColorStop(.4,fc.replace('rgb','rgba').replace(')',',.55)'));fg.addColorStop(1,'rgba(0,0,0,0)');X.fillStyle=fg;X.fillRect(0,hor-H*.06,W,H*.16);
+for(let k=0;k<14;k++){const z=(k/14+tr*.6)%1,y=hor+(H-hor)*z*z,cx=W/2+bend(z),hw=W*(.012+.5*z*z),ht=H*.3*z*z;for(const sd of[-1,1]){const px=cx+sd*hw*1.45;X.strokeStyle='#1a1a18';X.lineWidth=Math.max(1,5*z*D);X.beginPath();X.moveTo(px,y);X.lineTo(px,y-ht);X.stroke();
+if(sp>.12&&sd<0){for(let f=0;f<5;f++){X.fillStyle=flag[f];const fx=px+hw*.22*f+hw*.1,fy=y-ht+ht*.06*Math.sin(f+t/260+k)+f*ht*.012;X.fillRect(fx,fy,hw*.18,ht*.12)}}}}
+const a=ws,n=a*snow.length|0;if(n){X.fillStyle='#fff';X.globalAlpha=.8;for(let i=0;i<n;i++){const p=snow[i];p[1]+=(.004+sv*.03)*p[2];p[0]+=Math.sin(t/900+i)*.0006-.0008;if(p[1]>1){p[1]=0;p[0]=Math.random()}if(p[0]<0)p[0]=1;X.fillRect(p[0]*W,p[1]*H,(1+p[2]*2)*D,(1+p[2]*2)*D)}X.globalAlpha=1}
+if(sv>.15){X.strokeStyle=`rgba(255,255,255,${sv*.25})`;X.lineWidth=D;X.beginPath();for(let i=0;i<30;i++){const an=i*2.399,r0=(.3+((i*.37+tr*6)%1)*.7)*W*.5;X.moveTo(W/2+Math.cos(an)*r0,H*.5+Math.sin(an)*r0*.8);X.lineTo(W/2+Math.cos(an)*(r0+W*.08*sv),H*.5+Math.sin(an)*(r0+W*.08*sv)*.8)}X.stroke()}
+if(wf>.02){const fg2=X.createLinearGradient(0,hor-H*.25,0,H);fg2.addColorStop(0,`rgba(205,214,220,${wf*.75})`);fg2.addColorStop(.5,`rgba(190,200,208,${wf*.55})`);fg2.addColorStop(1,`rgba(180,190,198,${wf*.18})`);X.fillStyle=fg2;X.fillRect(0,hor-H*.25,W,H)}
+if(wr>.02){X.fillStyle=`rgba(8,12,18,${wr*.4})`;X.fillRect(0,0,W,H);const sh=X.createLinearGradient(0,hor,0,H);sh.addColorStop(0,'rgba(170,190,220,0)');sh.addColorStop(1,`rgba(170,190,220,${wr*.2})`);X.fillStyle=sh;X.fillRect(0,hor,W,H-hor);
+X.strokeStyle=`rgba(200,215,235,${.35*wr})`;X.lineWidth=D;X.beginPath();const nd=wr*drops.length|0;for(let i=0;i<nd;i++){const d=drops[i];d[1]+=.03*d[2]+sv*.02;d[0]-=.004*d[2];if(d[1]>1){d[1]=0;d[0]=Math.random()*1.2}if(d[0]<0)d[0]+=1;const x=d[0]*W,y=d[1]*H,l=H*.04*d[2];X.moveTo(x,y);X.lineTo(x+l*.12,y-l)}X.stroke();
+if(Math.random()<.006){flash=1;let bx=Math.random()*W,by=0;bolt=[[bx,by]];while(by<hor*.95){bx+=(Math.random()-.5)*W*.05;by+=H*.03;bolt.push([bx,by])}}
+if(flash>.02){if(bolt&&flash>.55){X.strokeStyle='#fff';X.lineWidth=3*D;X.beginPath();bolt.forEach((q,i)=>i?X.lineTo(q[0],q[1]):X.moveTo(q[0],q[1]));X.stroke()}X.fillStyle=`rgba(230,240,255,${flash*.45})`;X.fillRect(0,0,W,H);flash*=.88}}
+if(wn>.02){X.fillStyle=`rgba(4,7,22,${wn*.5})`;X.fillRect(0,0,W,H)}
+{const li=Math.max(wn,wr*.7,wf*.6,ws*.4);if(li>.02){X.save();X.globalCompositeOperation='lighter';const lg=X.createLinearGradient(0,H,0,hor);lg.addColorStop(0,`rgba(255,240,200,${.5*li})`);lg.addColorStop(1,'rgba(255,240,200,0)');X.fillStyle=lg;X.beginPath();X.moveTo(W/2-W*.03,H*.82);X.lineTo(W/2+W*.03,H*.82);X.lineTo(W/2+W*.22*(1+wf*.5),hor);X.lineTo(W/2-W*.22*(1+wf*.5),hor);X.fill();X.restore()}}
+// rider seen from behind
+const lean=Math.sin(sp*12+tr*.5+.9)*.15,s=H/800,bob=Math.sin(t/110)*1.5*D+sv*Math.sin(t/40)*2*D;X.save();X.translate(W/2+lean*W*.07,H*.99+bob);X.rotate(lean);X.scale(s,s);
+const rr=(x,y,w,h,r,c)=>{X.fillStyle=c;X.beginPath();X.roundRect(x,y,w,h,r);X.fill()};
+X.fillStyle='rgba(0,0,0,.45)';X.beginPath();X.ellipse(0,0,110,16,0,0,7);X.fill();
+rr(-15,-130,30,130,12,'#0a0b0a');rr(60,-130,26,90,10,'#cfd4d0');rr(-36,-170,72,44,18,'#b53a26');rr(-48,-230,96,80,26,'#1b1d1c');
+rr(-130,-230,76,90,16,'#4a5a38');rr(54,-230,76,90,16,'#4a5a38');rr(-75,-285,150,60,26,'#6a7951');
+rr(-60,-430,120,200,44,'#2a2d2b');rr(-60,-345,120,22,6,'#d94b32');
+X.lineCap='round';X.strokeStyle='#2a2d2b';X.lineWidth=28;X.beginPath();X.moveTo(-52,-400);X.lineTo(-112,-320);X.moveTo(52,-400);X.lineTo(112,-320);X.stroke();
+X.strokeStyle='#cfd4d0';X.lineWidth=9;X.beginPath();X.moveTo(-140,-318);X.lineTo(140,-318);X.stroke();X.fillStyle='#cfd4d0';for(const k of[-1,1]){X.beginPath();X.arc(k*134,-352,15,0,7);X.fill()}
+rr(-8,-495,16,76,6,'#f0eee7');X.fillStyle='#d94b32';X.beginPath();X.arc(0,-470,42,Math.PI,0);X.lineTo(42,-446);X.lineTo(-42,-446);X.fill();rr(-42,-450,84,34,16,'#d94b32');rr(-6,-495,12,76,5,'#f0eee7');
+const tl=X.createRadialGradient(0,-182,0,0,-182,60);tl.addColorStop(0,'rgba(255,60,40,.95)');tl.addColorStop(.25,'rgba(255,60,40,.4)');tl.addColorStop(1,'rgba(255,60,40,0)');X.fillStyle=tl;X.fillRect(-70,-250,140,140);X.restore()
+// viewer spin
+const an=ang+(sway?Math.sin(t/900)*24:0);$('#spin').style.transform=`rotateX(-8deg) rotateY(${an}deg)`}
+const PR={'Hunter 350':151000,'Bullet 350':166000,'Classic 350':187434,'Goan Classic 350':225000,'Meteor 350':200000,'Classic 650':337000,'Continental GT 650':358000,'Guerrilla 450':251063,'Himalayan 450':308000,'Scram 440':224805,'Himalayan 440':229900};
+const ST={'Delhi':8,'Bihar':9,'Uttar Pradesh':10,'Uttarakhand':6,'Telangana':9,'Rajasthan':0},NS=['Andhra Pradesh','Assam','Bihar','Chandigarh','Chhattisgarh','Delhi','Goa','Gujarat','Haryana','Himachal Pradesh','Jharkhand','Karnataka','Kerala','Madhya Pradesh','Maharashtra','Odisha','Puducherry','Punjab','Rajasthan','Tamil Nadu','Telangana','Uttar Pradesh','Uttarakhand','West Bengal'];
+$('#cm').innerHTML=M.map((m,i)=>`<option value="${i}">${m[0]}</option>`).join('');$('#cs').innerHTML=NS.map(x=>`<option>${x}</option>`).join('');$('#cs').value='Delhi';
+const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+function cm_(){const m=M[$('#cm').value];$('#ce').value=PR[m[0]]||'';tx()}
+function tx(){const m=M[$('#cm').value],s=$('#cs').value;let r=ST[s];if(s=='Rajasthan')r=+m[2]>500?18:13;$('#ct').value=r==null?'':r;cu()}
+function cu(){const m=M[$('#cm').value],e=+$('#ce').value||0,t=$('#ct').value,tax=e*(+t||0)/100,rg=+$('#cr').value||0,ins=+$('#ci').value||0,ok=e&&t!=='',tot=e+tax+rg+ins;
+$('#res').innerHTML=`<div><span>Ex-showroom</span><b>${e?inr(e):'—'}</b></div><div><span>Road tax (${t||'?'}%)</span><b>${t!==''&&e?inr(tax):'—'}</b></div><div><span>Registration</span><b>${inr(rg)}</b></div><div><span>Insurance</span><b>${ins?inr(ins):'add dealer quote'}</b></div><div class="t"><span>On-road ${ins?'':'(excl. insurance)'}</span><span>${ok?inr(tot):'—'}</span></div>`;
+$('#cn').textContent=(PR[m[0]]?'Ex-showroom is an indicative Delhi/Chennai starting price compiled from public listings (Nov–Dec 2026), not an official price. ':'No verified current ex-showroom price found for this model — enter the dealer figure. ')+(t===''?'Road-tax rate not verified for this state — enter your RTO rate. ':'')+'Road tax rules change often; always confirm the final on-road price with your Royal Enfield dealer or RTO.'}
+$('#cm').onchange=cm_;$('#cs').onchange=tx;['ce','ct','cr','ci'].forEach(i=>$('#'+i).oninput=cu);
+pick(13,0);cm_();cards();requestAnimationFrame(frame);
+</script></body></html>
